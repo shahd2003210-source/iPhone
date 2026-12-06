@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-Content-Type-Options" content="nosniff">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <title>العالمية للأجهزة الذكية | متجر الهواتف الذكية</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Cairo', sans-serif; overflow-x: hidden; }
+        .modal-scroll::-webkit-scrollbar { width: 6px; }
+        .modal-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800">
+
+    <!-- Promo Banner -->
+    <div class="bg-gradient-to-l from-red-600 via-rose-600 to-amber-600 text-white text-center py-2.5 px-4 text-sm font-bold shadow-sm">
+        عرض خاص بمناسبة قدوم العام الجديد: خصم 50% على جميع الهواتف الذكية لفترة محدودة
+    </div>
+
+    <!-- Header -->
+    <header class="bg-white shadow-sm sticky top-0 z-40 border-b border-slate-200">
+        <div class="max-w-7xl mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <div class="w-11 h-11 bg-blue-600 text-white rounded-xl flex items-center justify-center font-extrabold text-xl shadow">📱</div>
+                <div>
+                    <h1 class="text-xl md:text-2xl font-extrabold text-slate-900">العالمية للأجهزة الذكية</h1>
+                    <p class="text-xs text-slate-500 flex items-center gap-1">السعودية - شارع المدينة المنورة</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-3">
+                <select id="currencySelect" onchange="changeCurrency()" class="bg-slate-100 border border-slate-300 text-slate-800 text-sm font-bold rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    <option value="USD">دولار أمريكي ($)</option>
+                    <option value="SAR">ريال سعودي (SAR)</option>
+                    <option value="JOD">دينار أردني (JOD)</option>
+                </select>
+
+                <button onclick="toggleCart()" class="relative bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg font-bold text-sm flex items-center gap-2 transition shadow">
+                    <span>السلة</span>
+                    <span id="cartCount" class="bg-amber-400 text-slate-900 text-xs font-extrabold px-2 py-0.5 rounded-full">0</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto px-4 py-8">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
+            <div>
+                <h2 class="text-2xl font-extrabold text-slate-900">تشكيلة هواتف iPhone Pro Max</h2>
+                <p class="text-sm text-slate-500 mt-1">أجهزة أصلية بضمان وشحن إلى الدول العربية</p>
+            </div>
+            <input type="text" id="searchInput" oninput="renderProducts()" placeholder="ابحث عن موديل الهاتف..." class="w-full md:w-72 bg-white border border-slate-300 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+        </div>
+
+        <!-- Products Grid -->
+        <div id="productsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"></div>
+    </main>
+
+    <!-- Cart & Checkout Drawer -->
+    <div id="cartDrawer" class="fixed inset-0 bg-black/50 z-50 hidden justify-end">
+        <div class="bg-white w-full max-w-lg h-full flex flex-col shadow-2xl">
+            <div class="p-4 border-b border-slate-200 flex items-center justify-between bg-slate-900 text-white">
+                <h3 class="text-lg font-bold">سلة المشتريات وتفاصيل الطلب</h3>
+                <button onclick="toggleCart()" class="text-slate-300 hover:text-white text-2xl leading-none">&times;</button>
+            </div>
+
+            <div class="flex-1 overflow-y-auto p-4 space-y-6 modal-scroll">
+                <!-- Cart Items -->
+                <div id="cartItemsContainer" class="space-y-3"></div>
+
+                <!-- Checkout Form -->
+                <form id="checkoutForm" onsubmit="submitOrder(event)" class="space-y-4 border-t border-slate-200 pt-4">
+                    <h4 class="font-extrabold text-slate-900 text-base">بيانات المستلم والشحن</h4>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">الاسم الثلاثي الكامل *</label>
+                        <input type="text" id="fullName" required placeholder="أدخل الاسم الثلاثي" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 outline-none">
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">رقم الهاتف الأساسي *</label>
+                            <input type="tel" id="phone1" required placeholder="مثال: +9639xxxxxxx" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 outline-none" dir="ltr">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">رقم هاتف بديل *</label>
+                            <input type="tel" id="phone2" required placeholder="رقم للتواصل الاحتياطي" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 outline-none" dir="ltr">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">دولة الشحن *</label>
+                            <select id="countrySelect" onchange="updateGovernorates()" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white focus:ring-2 focus:ring-blue-500 outline-none">
+                                <option value="">-- اختر الدولة --</option>
+                                <option value="سوريا">سوريا</option>
+                                <option value="الأردن">الأردن</option>
+                                <option value="السعودية">السعودية</option>
+                                <option value="الإمارات">الإمارات العربية المتحدة</option>
+                                <option value="قطر">قطر</option>
+                                <option value="الكويت">الكويت</option>
+                                <option value="البحرين">البحرين</option>
+                                <option value="عمان">سلطنة عمان</option>
+                                <option value="العراق">العراق</option>
+                                <option value="لبنان">لبنان</option>
+                                <option value="مصر">مصر</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">المحافظة / المنطقة *</label>
+                            <select id="governorateSelect" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white focus:ring-2 focus:ring-blue-500 outline-none">
+                                <option value="">-- اختر الدولة أولاً --</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">العنوان التفصيلي *</label>
+                        <input type="text" id="address" required placeholder="المدينة، الحي، أقرب معلم" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 outline-none">
+                    </div>
+
+                    <!-- Payment Method -->
+                    <div class="border-t border-slate-200 pt-4 space-y-3">
+                        <h4 class="font-extrabold text-slate-900 text-base">طريقة التسوية المعتمدة</h4>
+                        <select id="paymentMethod" onchange="updatePaymentInstructions()" required class="w-full border border-slate-300 rounded-lg px-3 py-2.5 text-sm bg-white font-bold focus:ring-2 focus:ring-blue-500 outline-none">
+                            <option value="">-- اختر طريقة التسوية --</option>
+                            <option value="تطبيق شام كاش (سوريا)">تطبيق شام كاش (سوريا)</option>
+                            <option value="محفظة أورنج موني (الأردن)">محفظة أورنج موني (الأردن)</option>
+                            <option value="الدفع عند الاستلام (عربون 50$)">الدفع عند الاستلام (عربون 50$)</option>
+                            <option value="بوابة الدفع الإلكتروني المعتمدة (Visa / Mastercard)">بوابة الدفع الإلكتروني المعتمدة (Visa / Mastercard)</option>
+                        </select>
+
+                        <!-- Payment Info Box -->
+                        <div id="paymentInfoBox" class="hidden bg-blue-50 border border-blue-200 rounded-xl p-3.5 text-xs text-slate-800 space-y-2"></div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">الرقم المرجعي للعملية (إلزامي) *</label>
+                            <input type="text" id="paymentRef" required placeholder="أدخل الرقم المرجعي للعملية" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm font-mono focus:ring-2 focus:ring-blue-500 outline-none">
+                            <p class="text-[11px] text-rose-600 mt-1">* يُشترط إدخال الرقم المرجعي لعملية التحويل قبل إرسال الطلب.</p>
+                        </div>
+                    </div>
+
+                    <!-- Legal Terms -->
+                    <div class="bg-slate-100 border border-slate-300 rounded-xl p-3 text-xs text-slate-700 space-y-2">
+                        <p class="font-bold text-slate-900">الشروط والأحكام القانونية للشحن والعربون:</p>
+                        <ul class="list-disc list-inside space-y-1 text-[11px] leading-relaxed">
+                            <li>يلتزم المشتري بدفع قيمة العربون المحددة (50 دولار أمريكي) عند اختيار الدفع عند الاستلام لتأكيد جدية الطلب وتغطية تكاليف الشحن الدولي والتأمين، ويُخصم المبلغ من إجمالي الفاتورة عند التسليم.</li>
+                            <li>في حال إلغاء الطلب من طرف المشتري بعد شحن الجهاز أو رفض الاستلام دون عذر قاهر، يُعد مبلغ العربون غير قابل للاسترداد تعويضاً عن مصاريف الشحن ذهاباً وإياباً.</li>
+                            <li>تخضع جميع الأجهزة لضمان متجر <strong>العالمية للأجهزة الذكية</strong> ضد العيوب المصنعية، ويلتزم المتجر بتسليم الجهاز مطابقاً للمواصفات المعلنة.</li>
+                        </ul>
+                        <label class="flex items-start gap-2 pt-2 cursor-pointer font-bold text-slate-900">
+                            <input type="checkbox" id="legalAgree" required class="mt-0.5 w-4 h-4 text-blue-600 rounded">
+                            <span>أقرّ بموافقتي الكاملة والملزمة قانونياً على شروط الشحن والعربون.</span>
+                        </label>
+                    </div>
+
+                    <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold py-3 rounded-xl shadow-lg transition flex items-center justify-center gap-2 text-sm">
+                        <span>تأكيد الطلب والإرسال عبر واتساب</span>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- WhatsApp Redirect Confirmation Modal -->
+    <div id="confirmModal" class="fixed inset-0 bg-black/60 z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 text-center space-y-4 shadow-2xl">
+            <div class="w-14 h-14 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto text-3xl">✓</div>
+            <h3 class="text-xl font-extrabold text-slate-900">تم تجهيز تفاصيل الطلب</h3>
+            <p class="text-sm text-slate-600">اضغط على الزر أدناه لفتح محادثة واتساب وإرسال تفاصيل الطلب والرقم المرجعي:</p>
+            <a id="whatsappDirectLink" href="#" target="_blank" rel="noopener noreferrer" class="block w-full bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold py-3 rounded-xl shadow transition">
+                فتح واتساب وإرسال الطلب الآن
+            </a>
+            <button onclick="copyOrderText()" class="w-full bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold py-2.5 rounded-xl text-xs transition">
+                نسخ نص الطلب يدوياً
+            </button>
+            <button onclick="closeConfirmModal()" class="text-xs text-slate-400 hover:text-slate-600 underline">إغلاق النافذة</button>
+        </div>
+    </div>
+
+    <footer class="bg-slate-900 text-slate-300 py-8 mt-12">
+        <div class="max-w-7xl mx-auto px-4 text-center space-y-2 text-sm">
+            <p class="font-extrabold text-white text-base">العالمية للأجهزة الذكية</p>
+            <p>المملكة العربية السعودية - شارع المدينة المنورة</p>
+            <p class="text-xs text-slate-400">للتواصل والاستفسار عبر واتساب: <span dir="ltr">+966 57 976 3593</span></p>
+        </div>
+    </footer>
+
+    <script>
+        const WHATSAPP_NUMBER = "966579763593";
+        const SHAMCASH_CODE = "90b034fd269631f01a2e3990ac2c06c0";
+        const ORANGEMONEY_NUMBER = "0773040556";
+
+        const currencies = {
+            USD: { rate: 1, symbol: "$" },
+            SAR: { rate: 3.75, symbol: "ر.س" },
+            JOD: { rate: 0.71, symbol: "د.أ" }
+        };
+        let currentCurrency = "USD";
+
+        const products = [
+            {
+                id: 1,
+                name: "iPhone 11 Pro Max",
+                priceUSD: 220,
+                oldPriceUSD: 440,
+                specs: [
+                    "الشاشة: 6.5 بوصة Super Retina XDR OLED",
+                    "المعالج: Apple A13 Bionic سداسي النواة",
+                    "الكاميرا الخلفية: ثلاثية 12MP + 12MP + 12MP",
+                    "البطارية: 3969 mAh شحن سريع 18W"
+                ]
+            },
+            {
+                id: 2,
+                name: "iPhone 12 Pro Max",
+                priceUSD: 240,
+                oldPriceUSD: 480,
+                specs: [
+                    "الشاشة: 6.7 بوصة Super Retina XDR OLED",
+                    "المعالج: Apple A14 Bionic بتقنية 5 نانومتر",
+                    "الكاميرا: ثلاثية 12MP مع ماسح LiDAR",
+                    "البطارية: 3687 mAh دعم MagSafe و 5G"
+                ]
+            },
+            {
+                id: 3,
+                name: "iPhone 13 Pro Max",
+                priceUSD: 260,
+                oldPriceUSD: 520,
+                specs: [
+                    "الشاشة: 6.7 بوصة ProMotion تردد 120Hz",
+                    "المعالج: Apple A15 Bionic مع معالج رسومي 5 أنوية",
+                    "الكاميرا: ثلاثية 12MP مع تصوير سينمائي",
+                    "البطارية: 4352 mAh أداء فائق طوال اليوم"
+                ]
+            },
+            {
+                id: 4,
+                name: "iPhone 14 Pro Max",
+                priceUSD: 280,
+                oldPriceUSD: 560,
+                specs: [
+                    "الشاشة: 6.7 بوصة LTPO OLED مع Dynamic Island",
+                    "المعالج: Apple A16 Bionic بتقنية 4 نانومتر",
+                    "الكاميرا: رئيسية 48MP + 12MP + 12MP",
+                    "البطارية: 4323 mAh ميزة Always-On Display"
+                ]
+            },
+            {
+                id: 5,
+                name: "iPhone 15 Pro Max",
+                priceUSD: 300,
+                oldPriceUSD: 600,
+                specs: [
+                    "الهيكل: تيتانيوم خفيف الوزن مع زر الإجراءات",
+                    "المعالج: Apple A17 Pro بتقنية 3 نانومتر",
+                    "الكاميرا: 48MP مع تقريب بصري 5x",
+                    "المنفذ: USB-C بسرعة نقل USB 3، بطارية 4441 mAh"
+                ]
+            },
+            {
+                id: 6,
+                name: "iPhone 16 Pro Max",
+                priceUSD: 340,
+                oldPriceUSD: 680,
+                specs: [
+                    "الشاشة: 6.9 بوصة Super Retina XDR حواف فائقة النحافة",
+                    "المعالج: Apple A18 Pro لدعم Apple Intelligence",
+                    "الكاميرا: 48MP رئيسية + 48MP واسعة + زر تحكم الكاميرا",
+                    "البطارية: 4685 mAh شحن MagSafe سريع 25W"
+                ]
+            },
+            {
+                id: 7,
+                name: "iPhone 17 Pro Max",
+                priceUSD: 390,
+                oldPriceUSD: 780,
+                specs: [
+                    "الشاشة: 6.9 بوصة ProMotion 120Hz زجاج مقاوم للانعكاس",
+                    "المعالج: Apple A19 Pro بذاكرة 12GB RAM",
+                    "الكاميرا: نظام ثلاثي 48MP بالكامل + أمامية 24MP",
+                    "البطارية: 4850 mAh تبريد بغرفة بخار متطورة"
+                ]
+            },
+            {
+                id: 8,
+                name: "iPhone 18 Pro Max",
+                priceUSD: 490,
+                oldPriceUSD: 980,
+                specs: [
+                    "الشاشة: 6.9 بوصة OLED الجيل الجديد سطوع 3000 شمعة",
+                    "المعالج: Apple A20 Pro بتقنية 2 نانومتر",
+                    "الكاميرا: عدسة رئيسية بفتحة متغيرة 48MP + تقريب 6x",
+                    "البطارية: 5000 mAh دعم الاتصال الفضائي والجيل السادس"
+                ]
+            }
+        ];
+
+        const governoratesByCountry = {
+            "سوريا": ["دمشق", "ريف دمشق", "حلب", "حمص", "حماة", "اللاذقية", "طرطوس", "إدلب", "دير الزور", "الحسكة", "الرقة", "درعا", "السويداء", "القنيطرة"],
+            "الأردن": ["عمان", "إربد", "الزرقاء", "البلقاء", "المفرق", "جرش", "عجلون", "مادبا", "الكرك", "الطفيلة", "معان", "العقبة"],
+            "السعودية": ["الرياض", "جدة", "مكة المكرمة", "المدينة المنورة", "الدمام", "الخبر", "الطائف", "تبوك", "أبها", "القصيم", "حائل", "جازان"],
+            "الإمارات": ["دبي", "أبوظبي", "الشارقة", "عجمان", "رأس الخيمة", "الفجيرة", "أم القيوين"],
+            "قطر": ["الدوحة", "الريان", "الوكرة", "أم صلال", "الخور", "الشمال", "الظعاين"],
+            "الكويت": ["العاصمة", "حولي", "الفروانية", "الأحمدي", "الجهراء", "مبارك الكبير"],
+            "البحرين": ["المنامة", "المحرق", "الشمالية", "الجنوبية"],
+            "عمان": ["مسقط", "صلالة", "صحار", "نزوى", "صور", "البريمي"],
+            "العراق": ["بغداد", "البصرة", "أربيل", "الموصل", "النجف", "كربلاء", "السليمانية"],
+            "لبنان": ["بيروت", "طرابلس", "صيدا", "صور", "زحلة", "جبل لبنان"],
+            "مصر": ["القاهرة", "الجيزة", "الإسكندرية", "المنصورة", "طنطا", "أسيوط", "أسوان"]
+        };
+
+        let cart = [];
+        let lastGeneratedMessage = "";
+
+        function sanitizeText(str) {
+            return String(str || "")
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+
+        function isValidReference(ref) {
+            return /^[A-Za-z0-9\-_]{4,64}$/.test(ref);
+        }
+
+        function isValidPhone(phone) {
+            return /^\+?[0-9\s\-]{7,20}$/.test(phone);
+        }
+
+        function formatPrice(usdAmount) {
+            const c = currencies[currentCurrency];
+            const val = (usdAmount * c.rate).toFixed(currentCurrency === "USD" ? 0 : 2);
+            return `${val} ${c.symbol}`;
+        }
+
+        function changeCurrency() {
+            currentCurrency = document.getElementById("currencySelect").value;
+            renderProducts();
+            renderCart();
+        }
+
+        function renderProducts() {
+            const query = document.getElementById("searchInput").value.toLowerCase();
+            const grid = document.getElementById("productsGrid");
+            grid.innerHTML = "";
+
+            products.filter(p => p.name.toLowerCase().includes(query)).forEach(product => {
+              
